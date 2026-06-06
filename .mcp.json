@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "market-data": {
+      "command": "node",
+      "args": ["mcp-servers/market-data/src/server.ts"],
+      "description": "行情/财务/公告数据（封装 akshare_fetch.py）"
+    },
+    "research-files": {
+      "command": "node",
+      "args": ["mcp-servers/research-files/src/server.ts"],
+      "description": "本地资料检索（data/raw 只读）"
+    }
+  }
+}

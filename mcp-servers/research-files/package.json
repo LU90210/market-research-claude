@@ -1,0 +1,14 @@
+{
+  "name": "research-files-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "本地资料检索 MCP server，在 data/raw 下检索与读取原文（只读）",
+  "scripts": {
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  }
+}

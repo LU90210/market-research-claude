@@ -1,0 +1,14 @@
+{
+  "name": "market-data-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "行情/财务/公告数据 MCP server，封装 akshare_fetch.py（数据单一来源）",
+  "scripts": {
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  }
+}

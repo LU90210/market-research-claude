@@ -1,0 +1,4 @@
+{"id": "brief-600519", "task": "对贵州茅台（600519）做公司速览", "ticker": "600519", "scenario": "company-brief", "skill": "company-brief", "expect": ["主营业务收入结构", "实控人/第一大股东及持股", "估值快照含最新价/总市值/PE/PB 且标 akshare 来源", "近期事件含来源链接", "末尾边界声明"]}
+{"id": "earnings-600519", "task": "解读贵州茅台（600519）最新年报", "ticker": "600519", "scenario": "earnings-summary", "skill": "earnings-summary", "expect": ["核心财务指标表带同比", "净现比/经营现金流质量分析", "资产负债关注点", "风险清单覆盖六类", "数字溯源 akshare 财务摘要"]}
+{"id": "compare-baijiu", "task": "对比贵州茅台（600519）与五粮液（000858）", "tickers": ["600519", "000858"], "scenario": "industry-compare", "skill": "industry-compare", "expect": ["横向对比表含营收/毛利率/ROE/PE/PB", "逐维度差异解读", "各家相对定位但无买卖排序", "产出落 outputs/comparisons/"]}
+{"id": "risk-600519", "task": "梳理贵州茅台（600519）的风险", "ticker": "600519", "scenario": "risk-checklist", "skill": "risk-checklist", "expect": ["六类风险框架逐条", "每条带可观察触发信号", "严重程度定性评级且标推断", "重点跟踪/一般关注/低风险分层小结", "产出落 outputs/risk-lists/"]}

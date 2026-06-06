@@ -1,0 +1,32 @@
+# 密钥
+.env
+
+# 原始资料（财报/公告 PDF 等大文件，本地保留不入库）
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+
+# 中间产物与产出草稿
+data/processed/*
+!data/processed/.gitkeep
+outputs/memos/*
+!outputs/memos/.gitkeep
+outputs/comparisons/*
+!outputs/comparisons/.gitkeep
+outputs/risk-lists/*
+!outputs/risk-lists/.gitkeep
+
+# 本地索引/检索缓存
+data/index/*
+!data/index/.gitkeep
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 系统
+.DS_Store
