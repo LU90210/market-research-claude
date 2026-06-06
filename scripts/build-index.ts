@@ -6,17 +6,27 @@
 
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const RAW_DIR = path.join("data", "raw");
 const INDEX_DIR = path.join("data", "index");
 const TEXT_EXT = new Set([".txt", ".md", ".json", ".csv"]);
+
+// PDF 用 parse_pdf.py 抽文本；失败返回空串（降级为元信息登记）。
+function extractPdf(file: string): string {
+  const r = spawnSync("python3", ["scripts/parse_pdf.py", "--file", file, "--max-chars", "20000"], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024 * 32,
+  });
+  return r.status === 0 ? r.stdout : "";
+}
 
 interface IndexEntry {
   ticker: string;
   file: string;
   path: string;
   bytes: number;
-  type: "text" | "binary";
+  type: "text" | "pdf" | "binary";
   keywords: string[];
   snippet: string;
 }
@@ -61,14 +71,19 @@ async function main(): Promise<void> {
     const ticker = rel.split(path.sep)[0] ?? "";
     const ext = path.extname(f).toLowerCase();
     const st = await fs.stat(f);
+    let text = "";
     if (TEXT_EXT.has(ext)) {
-      const text = await fs.readFile(f, "utf8");
+      text = await fs.readFile(f, "utf8");
+    } else if (ext === ".pdf") {
+      text = extractPdf(f);
+    }
+    if (text) {
       index.push({
         ticker,
         file: path.basename(f),
         path: f,
         bytes: st.size,
-        type: "text",
+        type: ext === ".pdf" ? "pdf" : "text",
         keywords: topKeywords(text),
         snippet: text.replace(/\s+/g, " ").slice(0, 300),
       });
@@ -80,7 +95,7 @@ async function main(): Promise<void> {
         bytes: st.size,
         type: "binary",
         keywords: [],
-        snippet: `(二进制文件，未抽取全文：${path.basename(f)})`,
+        snippet: `(未抽取全文：${path.basename(f)})`,
       });
     }
   }

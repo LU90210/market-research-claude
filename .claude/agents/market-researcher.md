@@ -23,6 +23,7 @@ model: sonnet
    - 公司速览 → `company-brief`；财报解读 → `earnings-summary`。
    - 行业对比 / 多公司横向比较 → `industry-compare`。
    - 专项风险梳理 → `risk-checklist`。
+   - 用户上传/指定研报 PDF 解读 → `research-report`（解析用 `scripts/parse_pdf.py`）。
 5. **汇总产出**：按 `memo-writer` skill 的规范结构整合数据 + 新闻要点 + 原文要点，按产出类型写入对应目录：
    - 综合纪要 → `outputs/memos/<代码>-research-<YYYYMMDD>.md`
    - 行业对比 → `outputs/comparisons/<行业或公司集>-<YYYYMMDD>.md`

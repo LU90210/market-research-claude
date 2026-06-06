@@ -7,8 +7,8 @@
 ## 快速开始
 
 ```bash
-# 1. 装依赖（数据源用免费的 AKShare）
-pip install akshare
+# 1. 装依赖（AKShare 取数 + pypdf 解析研报 PDF）
+pip install -r requirements.txt
 
 # 2. 验证取数（贵州茅台）
 python3 scripts/akshare_fetch.py --ticker 600519
@@ -20,6 +20,15 @@ python3 scripts/akshare_fetch.py --ticker 600519
 # 4. 在项目根启动 Claude Code，让主 agent 出纪要
 claude
 # 然后输入：用 market-researcher 对 600519 出公司速览和财报摘要
+```
+
+**解读自己上传的研报 PDF：**
+
+```bash
+# 把研报放到对应公司目录（或手动拖进去）
+node scripts/ingest-docs.ts --ticker 600519 --src ~/Downloads/某券商-茅台深度.pdf
+# 启动后输入：用 research-report skill 解读 data/raw/600519/ 下的研报
+claude
 ```
 
 > 不装 MCP 依赖也能用——主 agent 直接调 `python3 scripts/akshare_fetch.py` 取数。MCP server 是把同一能力以标准协议暴露，供需要时启用。TS 脚本用 Node ≥ 23.6 直接 `node scripts/xxx.ts` 运行（原生类型擦除，无需编译）。
@@ -42,12 +51,14 @@ claude
 | `.claude/skills/industry-compare/` | 行业/可比公司横向对比方法论 |
 | `.claude/skills/risk-checklist/` | 公司风险系统化梳理方法论 |
 | `.claude/skills/memo-writer/` | 研究纪要生成（结构与来源规范）方法论 |
-| `scripts/akshare_fetch.py` | 取数 CLI：行情 / 财务摘要 / 公告 → JSON |
+| `.claude/skills/research-report/` | 研报获取→解析→阅读理解方法论（支持上传 PDF）|
+| `scripts/akshare_fetch.py` | 取数 CLI：行情 / 财务摘要 / 公告 / 新闻 → JSON |
+| `scripts/parse_pdf.py` | PDF 文本提取（pypdf），供研报/财报解读 |
 | `scripts/ingest-docs.ts` | 导入原文到 `data/raw/<代码>/` 并维护清单 |
 | `scripts/build-index.ts` | 扫描 `data/raw` 建本地关键词索引 → `data/index/` |
 | `scripts/render-chart.ts` | 生成价格走势 SVG（取数复用 akshare_fetch.py）|
 | `mcp-servers/market-data/` | MCP server：`get_market_data`（行情/财务/公告）+ `get_stock_news`（新闻），封装 akshare_fetch.py |
-| `mcp-servers/research-files/` | MCP server：`search_files` / `read_raw_file`（data/raw 检索取文）+ `read_table`（CSV/TSV）|
+| `mcp-servers/research-files/` | MCP server：`search_files` / `read_raw_file` / `read_table`（CSV/TSV）/ `read_pdf`（研报 PDF 取文）|
 | `data/raw/` | 原始资料（只读，不入库），按 `data/raw/<代码>/` 分公司 |
 | `data/index/` | 本地检索索引缓存（不入库）|
 | `outputs/{memos,comparisons,risk-lists}/` | 纪要 / 行业对比 / 风险清单产出 |

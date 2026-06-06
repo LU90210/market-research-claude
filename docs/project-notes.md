@@ -33,7 +33,9 @@
 
 ## v1 范围与刻意不做的（YAGNI）
 
-**已做（全量按文档树）**：CLAUDE.md harness（软+硬双层，覆盖 Context/Memory/Trace/Output 四件套）；5 个 agent（market-researcher、data-collector、filing-reader、news-analyst、risk-checker）；5 个 skill（公司速览、财报摘要、行业对比、风险清单、纪要生成）；Python 取数脚本（行情/财务/公告/新闻四段）+ WebSearch 定性补充；2 个 MCP server（market-data：get_market_data + get_stock_news；research-files：search_files/read_raw_file + read_table）；3 个 TS 脚本（ingest-docs / build-index / render-chart）；本地索引 data/index；研究台账 research-log；evals（golden-set + rubric）。
+**已做（全量按文档树）**：CLAUDE.md harness（软+硬双层，覆盖 Context/Memory/Trace/Output 四件套）；5 个 agent（market-researcher、data-collector、filing-reader、news-analyst、risk-checker）；6 个 skill（公司速览、财报摘要、行业对比、风险清单、纪要生成、研报解读）；Python 脚本（akshare_fetch 取行情/财务/公告/新闻 + parse_pdf 提取研报 PDF）+ WebSearch 定性补充；2 个 MCP server（market-data：get_market_data + get_stock_news；research-files：search_files/read_raw_file/read_table/read_pdf）；3 个 TS 脚本（ingest-docs / build-index 含 PDF 索引 / render-chart）；本地索引 data/index；研究台账 research-log；evals（golden-set + rubric）。
+
+**研报解读（文档点名的小场景）**：用户把研报 PDF 放进 `data/raw/<代码>/`（或 ingest-docs 导入）→ `parse_pdf.py`(pypdf) 提取文本 → `research-report` skill 抽取投资逻辑/假设/预测/估值/催化剂/风险，并与 akshare 数据交叉核对。研报为第三方观点，不复述其买卖建议作为本项目结论。
 
 **设计说明**：
 - `market-data` MCP server **封装** `akshare_fetch.py` 而非用 TS 重写——akshare 是 Python 库，保证数据单一来源、不维护两套取数逻辑。

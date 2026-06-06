@@ -8,6 +8,7 @@ import { z } from "zod";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const RAW_DIR = path.join(PROJECT_ROOT, "data", "raw");
@@ -130,6 +131,34 @@ server.tool(
       const text = await fs.readFile(abs, "utf8");
       const rows = parseTable(text, ext === ".tsv" ? "\t" : ",");
       return { content: [{ type: "text", text: JSON.stringify({ path: rel, count: rows.length, rows }, null, 2) }] };
+    } catch (e) {
+      return { isError: true, content: [{ type: "text", text: String(e instanceof Error ? e.message : e) }] };
+    }
+  },
+);
+
+server.tool(
+  "read_pdf",
+  "提取 data/raw 下某个 PDF（研报/财报）的文本，供阅读理解。封装 parse_pdf.py（pypdf）。",
+  {
+    path: z.string().describe("相对 data/raw 的路径，如 600519/研报.pdf"),
+    max_chars: z.number().int().min(0).default(20000).describe("截断字符数，0=不截断"),
+  },
+  async ({ path: rel, max_chars }) => {
+    try {
+      const abs = safeResolve(rel);
+      if (path.extname(abs).toLowerCase() !== ".pdf") {
+        return { isError: true, content: [{ type: "text", text: "仅支持 .pdf；文本类请用 read_raw_file" }] };
+      }
+      const r = spawnSync(
+        "python3",
+        [path.join(PROJECT_ROOT, "scripts", "parse_pdf.py"), "--file", abs, "--max-chars", String(max_chars)],
+        { cwd: PROJECT_ROOT, encoding: "utf8", maxBuffer: 1024 * 1024 * 32 },
+      );
+      if (r.status !== 0) {
+        return { isError: true, content: [{ type: "text", text: `解析失败：${(r.stderr ?? "").slice(0, 200)}` }] };
+      }
+      return { content: [{ type: "text", text: r.stdout }] };
     } catch (e) {
       return { isError: true, content: [{ type: "text", text: String(e instanceof Error ? e.message : e) }] };
     }
