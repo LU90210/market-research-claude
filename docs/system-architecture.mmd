@@ -1,0 +1,86 @@
+flowchart LR
+  U[分析师 / 用户] --> M[CLAUDE.md<br/>业务主 agent + 项目级 harness]
+
+  M -.读取约束.-> G[.claude/settings.json<br/>allow / deny 权限兜底]
+  M -.读取白名单.-> W[docs/agent-skill-matrix.md<br/>agent-skill 单一事实来源]
+  M --> R[场景路由与编排<br/>确认标的 → 取数 → 分派 → 套 skill → memo-writer 收口]
+
+  subgraph Agents[专项执行 agent 层]
+    DC[data-collector<br/>素材收集与清点]
+    FR[filing-reader<br/>财报 / 公告 / 研报原文抽取]
+    NA[news-analyst<br/>新闻时间线与影响分析]
+    RC[risk-checker<br/>六类风险独立排查]
+  end
+
+  subgraph Skills[方法论 skill 层]
+    CB[company-brief]
+    ES[earnings-summary]
+    IC[industry-compare]
+    RR[research-report]
+    MW[memo-writer]
+    RK[risk-checklist]
+  end
+
+  R --> DC
+  R --> FR
+  R --> NA
+  R --> RC
+  R --> CB
+  R --> ES
+  R --> IC
+  R --> RR
+  R --> MW
+  RC --> RK
+  CB --> MW
+  ES --> MW
+  IC --> MW
+  RR --> MW
+
+  subgraph Sources[外部与本地输入]
+    AK[AKShare<br/>行情 / 财务 / 公告 / 新闻]
+    WS[WebSearch<br/>媒体与事件补充]
+    UP[用户上传 PDF / DOCX / TXT]
+  end
+
+  subgraph Scripts[scripts/ 底层实现]
+    SF[scripts/akshare_fetch.py<br/>结构化取数 → JSON]
+    PF[scripts/parse_pdf.py<br/>pypdf / docling 分层解析]
+    IF[scripts/ingest-docs.ts<br/>导入原文并维护 manifest]
+    BI[scripts/build-index.ts<br/>本地关键词索引]
+    CH[scripts/render-chart.ts<br/>价格走势 SVG]
+  end
+
+  subgraph Storage[项目数据与产出]
+    RAW[data/raw/&lt;代码&gt;/<br/>原始资料，只读]
+    PROC[data/processed/<br/>取数 JSON / 过程 SVG]
+    IDX[data/index/<br/>本地检索索引]
+    OUT[outputs/<br/>memos / comparisons / risk-lists]
+    LOG[docs/research-log.md<br/>研究台账]
+  end
+
+  subgraph Eval[评测与复盘]
+    GOLD[evals/golden-set.jsonl]
+    RUN[evals/run_evals.py]
+    TRACE[evals/collect_trace.py]
+    SCORE[evals/score.py + rubric.md]
+    REPORT[evals/reports/]
+  end
+
+  UP --> IF --> RAW
+  AK --> SF --> PROC
+  WS --> NA
+  RAW --> FR
+  RAW --> BI --> IDX
+  RAW --> PF --> FR
+  SF --> R
+  PF --> R
+  CH --> PROC
+  MW --> OUT
+  OUT --> LOG
+  GOLD --> RUN --> M
+  RUN --> TRACE
+  RUN --> SCORE
+  TRACE --> REPORT
+  SCORE --> REPORT
+
+  MCP[.mcp.json<br/>当前为空，预留 Wind / 券商库 / 飞书 / Notion 等外部系统] -.未来接入.-> M

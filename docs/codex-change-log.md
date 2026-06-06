@@ -823,3 +823,35 @@ v6–v8 的路由/方法论/Bash 卫生约束都只活在 `evals/run_evals.py` �
 - **子 agent 路由仍有 run 间方差，是 CLAUDE.md 软约束的真实弱项**：v9b 里 announcement 修好（0→1.0），但 compare 这次过度分派 `news-analyst`、report 持续自己跑 `parse_pdf` 而不分派 `filing-reader`（subF1=0）。产出质量基本不受影响（都 PASS），只是 gold-route F1 不稳。**判断**：路由这类"必须/禁止"硬约束，CLAUDE.md 自然语言不如 wrapper 的逐任务显式注入可靠；要生产级确定性，应保留一个轻量 per-task 路由提示（即 `INJECT_SCENARIO_BLOCK=True` 的思路）或进一步把路由做成程序化校验。
 - **materials 低分是评估口径错配，不是 agent 退化**：score.py 的"事实/推断分离"维度要求出现"推断/可能"措辞，但素材清单天然是事实罗列（0/15）、内联来源也少（可溯源性 6/30）；该场景应改用 scenario-aware rubric。列为评估系统下一步（v10）。
 - 净结果：真实使用现在已**确实受益**于并入的工具纪律 + 方法论收口（不再只是 eval 小抄）；代价是路由确定性略降、且暴露了一个评估口径 bug。这是一次"把小抄变成正式教材"后如实暴露差距的迭代，而非粉饰。
+
+## 2026-06-05：补充当前系统架构图
+
+### 背景
+
+用户要求生成当前项目系统架构图片。为避免只画文件目录，本轮先读取 `README.md`、`CLAUDE.md`、`.claude/settings.json`、`docs/agent-skill-matrix.md`、核心 `scripts/` 与 `evals/run_evals.py`，按真实控制流、数据流与评测流整理架构。
+
+### 改动
+
+- 新增 `docs/system-architecture.svg`：可直接打开的系统架构图片，覆盖控制面、执行面、数据/工具面、项目存储、输出与评测复盘。
+- 新增 `docs/system-architecture.mmd`：同一架构的 Mermaid 源稿，便于后续维护。
+
+### 验证与遗留风险
+
+- 已对照项目文档和关键脚本确认图中模块关系：主 agent 编排、专项 agent 路由、skill 白名单、AKShare/PDF/索引/图表脚本、`data/`/`outputs/`/`evals/` 链路。
+- SVG 为手工绘制，未引入额外渲染依赖；后续如果项目继续演进外部 MCP 或新增 agent，需要同步更新源稿和图片。
+
+## 2026-06-05：生成横版优化故事链路图
+
+### 背景
+
+用户要求生成一张横边更长的图片，用「之前 → 归因 → 改了 → 结果 → 意义」结构讲清楚效果优化故事，并强调必须有数据、能解释怎么评出来。
+
+### 改动
+
+- 新增 `docs/generate_optimization_story_image.py`：用 PIL 生成横版面试图，固定五列链路与三条优化故事。
+- 新增 `docs/optimization-story-horizontal.png`：2400×1450 横版图片，包含评估口径、subagent 路由、skill 执行与工具成功率三组真实数据。
+
+### 验证与遗留风险
+
+- 数据取自 `docs/interview-three-optimization-stories.md` 和 `docs/codex-change-log.md`，包括 subagent F1 0.70→1.00、skill F1 0.33→1.00、工具成功率 0.764→0.851 等。
+- 已本地渲染为 PNG 并肉眼检查布局；后续如果更新跑批数据，需要重新运行生成脚本刷新图片。

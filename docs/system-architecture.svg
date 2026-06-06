@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">market-research-claude 系统架构图</title>
+  <desc id="desc">展示二级市场投研助手的控制面、执行面、数据工具面、存储输出和评测复盘链路。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="softArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-15%" y="-20%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .page { fill: #f7f8fb; }
+      .title { font: 700 30px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .lane-title { font: 700 17px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e293b; }
+      .box-title { font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .box-text { font: 400 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .small { font: 400 12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .tiny { font: 400 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .tag { font: 700 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .lane { stroke: #d8dee9; stroke-width: 1.2; rx: 18; }
+      .box { stroke-width: 1.4; rx: 12; filter: url(#shadow); }
+      .mini { stroke-width: 1.1; rx: 10; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.8; marker-end: url(#arrow); }
+      .soft { fill: none; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 7 6; marker-end: url(#softArrow); }
+      .note { fill: #fff7ed; stroke: #fdba74; stroke-width: 1.2; rx: 12; }
+      .pill { rx: 9; }
+    </style>
+  </defs>
+
+  <rect class="page" width="1600" height="1080"/>
+
+  <text class="title" x="48" y="52">market-research-claude 系统架构</text>
+  <text class="subtitle" x="48" y="80">基于 Claude Code 的 A 股二级市场投研助手：主 agent 编排，专项 agent 执行，skills 承载方法论，scripts 承载底层实现。</text>
+  <text class="subtitle" x="48" y="104">当前边界：研究辅助，不输出买卖建议、目标价或仓位建议；所有关键数字要求可溯源。</text>
+
+  <!-- Lanes -->
+  <rect class="lane" x="36" y="132" width="1528" height="178" fill="#eef6ff"/>
+  <text class="lane-title" x="58" y="164">控制面：项目级约束与编排核心</text>
+
+  <rect class="lane" x="36" y="334" width="1528" height="250" fill="#f2f7f1"/>
+  <text class="lane-title" x="58" y="366">执行面：专项 agent 与方法论 skill</text>
+
+  <rect class="lane" x="36" y="610" width="1528" height="248" fill="#fff7ec"/>
+  <text class="lane-title" x="58" y="642">数据与工具面：外部输入、脚本能力和项目存储</text>
+
+  <rect class="lane" x="36" y="884" width="1528" height="154" fill="#f5f0ff"/>
+  <text class="lane-title" x="58" y="916">评测与复盘面：端到端跑批、白盒 trace、评分报告</text>
+
+  <!-- Control plane nodes -->
+  <g transform="translate(62,184)">
+    <rect class="box" width="170" height="76" fill="#ffffff" stroke="#94a3b8"/>
+    <text class="box-title" x="18" y="29">分析师 / 用户</text>
+    <text class="box-text" x="18" y="53">输入标的与研究问题</text>
+  </g>
+
+  <g transform="translate(306,168)">
+    <rect class="box" width="386" height="108" fill="#ffffff" stroke="#3b82f6"/>
+    <text class="box-title" x="20" y="31">CLAUDE.md 业务主 agent</text>
+    <text class="box-text" x="20" y="57">拆任务 → 取数 → 场景路由 → 套用 skill → 汇总</text>
+    <text class="box-text" x="20" y="79">同时承担 Context / Memory / Trace / Output harness</text>
+  </g>
+
+  <g transform="translate(780,168)">
+    <rect class="box" width="306" height="108" fill="#ffffff" stroke="#06b6d4"/>
+    <text class="box-title" x="18" y="31">.claude/settings.json</text>
+    <text class="box-text" x="18" y="57">allow / deny 权限兜底</text>
+    <text class="box-text" x="18" y="79">阻断 shell 正文写入与敏感读取</text>
+  </g>
+
+  <g transform="translate(1166,168)">
+    <rect class="box" width="336" height="108" fill="#ffffff" stroke="#8b5cf6"/>
+    <text class="box-title" x="18" y="31">agent-skill 白名单矩阵</text>
+    <text class="box-text" x="18" y="57">docs/agent-skill-matrix.md</text>
+    <text class="box-text" x="18" y="79">定义每个 agent 可调用的方法论 skill</text>
+  </g>
+
+  <g transform="translate(306,318)">
+    <rect class="box" width="386" height="78" fill="#ffffff" stroke="#22c55e"/>
+    <text class="box-title" x="20" y="30">场景路由与编排流程</text>
+    <text class="box-text" x="20" y="55">确认标的、一次取数、按场景分派、产出前自检</text>
+  </g>
+
+  <!-- Execution plane: agents -->
+  <g transform="translate(62,394)">
+    <rect class="box" width="668" height="160" fill="#ffffff" stroke="#16a34a"/>
+    <text class="box-title" x="20" y="30">专项执行 agent</text>
+
+    <g transform="translate(20,52)">
+      <rect class="mini" width="148" height="78" fill="#ecfdf5" stroke="#86efac"/>
+      <text class="tag" x="14" y="25">data-collector</text>
+      <text class="small" x="14" y="48">素材收集</text>
+      <text class="small" x="14" y="66">清点资料包</text>
+    </g>
+    <g transform="translate(184,52)">
+      <rect class="mini" width="148" height="78" fill="#f0fdfa" stroke="#5eead4"/>
+      <text class="tag" x="14" y="25">filing-reader</text>
+      <text class="small" x="14" y="48">财报 / 公告</text>
+      <text class="small" x="14" y="66">研报原文抽取</text>
+    </g>
+    <g transform="translate(348,52)">
+      <rect class="mini" width="148" height="78" fill="#eff6ff" stroke="#93c5fd"/>
+      <text class="tag" x="14" y="25">news-analyst</text>
+      <text class="small" x="14" y="48">新闻时间线</text>
+      <text class="small" x="14" y="66">影响分析</text>
+    </g>
+    <g transform="translate(512,52)">
+      <rect class="mini" width="136" height="78" fill="#fef2f2" stroke="#fca5a5"/>
+      <text class="tag" x="14" y="25">risk-checker</text>
+      <text class="small" x="14" y="48">六类风险</text>
+      <text class="small" x="14" y="66">独立排查</text>
+    </g>
+  </g>
+
+  <!-- Execution plane: skills -->
+  <g transform="translate(806,394)">
+    <rect class="box" width="696" height="160" fill="#ffffff" stroke="#84cc16"/>
+    <text class="box-title" x="20" y="30">方法论 skill</text>
+
+    <g transform="translate(20,52)">
+      <rect class="mini" width="150" height="38" fill="#f7fee7" stroke="#bef264"/>
+      <text class="tag" x="14" y="25">company-brief</text>
+    </g>
+    <g transform="translate(184,52)">
+      <rect class="mini" width="166" height="38" fill="#f7fee7" stroke="#bef264"/>
+      <text class="tag" x="14" y="25">earnings-summary</text>
+    </g>
+    <g transform="translate(364,52)">
+      <rect class="mini" width="160" height="38" fill="#f7fee7" stroke="#bef264"/>
+      <text class="tag" x="14" y="25">industry-compare</text>
+    </g>
+    <g transform="translate(538,52)">
+      <rect class="mini" width="138" height="38" fill="#f7fee7" stroke="#bef264"/>
+      <text class="tag" x="14" y="25">research-report</text>
+    </g>
+    <g transform="translate(114,106)">
+      <rect class="mini" width="172" height="38" fill="#ecfccb" stroke="#a3e635"/>
+      <text class="tag" x="14" y="25">memo-writer 收口</text>
+    </g>
+    <g transform="translate(394,106)">
+      <rect class="mini" width="172" height="38" fill="#fff1f2" stroke="#fda4af"/>
+      <text class="tag" x="14" y="25">risk-checklist</text>
+    </g>
+  </g>
+
+  <!-- Data and tooling: sources -->
+  <g transform="translate(62,670)">
+    <rect class="box" width="310" height="146" fill="#ffffff" stroke="#f97316"/>
+    <text class="box-title" x="20" y="30">外部与本地输入</text>
+    <rect class="pill" x="20" y="50" width="258" height="24" fill="#ffedd5"/>
+    <text class="small" x="32" y="67">AKShare：行情 / 财务 / 公告 / 新闻</text>
+    <rect class="pill" x="20" y="82" width="258" height="24" fill="#e0f2fe"/>
+    <text class="small" x="32" y="99">WebSearch：媒体来源与事件补充</text>
+    <rect class="pill" x="20" y="114" width="258" height="24" fill="#fef9c3"/>
+    <text class="small" x="32" y="131">用户上传：PDF / DOCX / TXT 原文</text>
+  </g>
+
+  <!-- Data and tooling: scripts -->
+  <g transform="translate(430,650)">
+    <rect class="box" width="484" height="188" fill="#ffffff" stroke="#ea580c"/>
+    <text class="box-title" x="20" y="30">scripts/ 底层实现</text>
+    <g transform="translate(20,52)">
+      <rect class="mini" width="206" height="48" fill="#fff7ed" stroke="#fdba74"/>
+      <text class="tag" x="14" y="21">akshare_fetch.py</text>
+      <text class="tiny" x="14" y="38">结构化取数 → JSON / data/processed</text>
+    </g>
+    <g transform="translate(246,52)">
+      <rect class="mini" width="210" height="48" fill="#fff7ed" stroke="#fdba74"/>
+      <text class="tag" x="14" y="21">parse_pdf.py</text>
+      <text class="tiny" x="14" y="38">pypdf / docling 分层解析</text>
+    </g>
+    <g transform="translate(20,116)">
+      <rect class="mini" width="132" height="48" fill="#fff7ed" stroke="#fdba74"/>
+      <text class="tag" x="12" y="21">ingest-docs.ts</text>
+      <text class="tiny" x="12" y="38">导入原文</text>
+    </g>
+    <g transform="translate(170,116)">
+      <rect class="mini" width="132" height="48" fill="#fff7ed" stroke="#fdba74"/>
+      <text class="tag" x="12" y="21">build-index.ts</text>
+      <text class="tiny" x="12" y="38">关键词索引</text>
+    </g>
+    <g transform="translate(320,116)">
+      <rect class="mini" width="136" height="48" fill="#fff7ed" stroke="#fdba74"/>
+      <text class="tag" x="12" y="21">render-chart.ts</text>
+      <text class="tiny" x="12" y="38">价格 SVG</text>
+    </g>
+  </g>
+
+  <!-- Data and tooling: storage -->
+  <g transform="translate(974,650)">
+    <rect class="box" width="528" height="188" fill="#ffffff" stroke="#0ea5e9"/>
+    <text class="box-title" x="20" y="30">项目数据与交付物</text>
+    <g transform="translate(20,52)">
+      <rect class="mini" width="150" height="48" fill="#eff6ff" stroke="#93c5fd"/>
+      <text class="tag" x="12" y="21">data/raw/&lt;代码&gt;/</text>
+      <text class="tiny" x="12" y="38">原始资料，只读</text>
+    </g>
+    <g transform="translate(188,52)">
+      <rect class="mini" width="144" height="48" fill="#eff6ff" stroke="#93c5fd"/>
+      <text class="tag" x="12" y="21">data/processed/</text>
+      <text class="tiny" x="12" y="38">取数 JSON / 过程 SVG</text>
+    </g>
+    <g transform="translate(350,52)">
+      <rect class="mini" width="142" height="48" fill="#eff6ff" stroke="#93c5fd"/>
+      <text class="tag" x="12" y="21">data/index/</text>
+      <text class="tiny" x="12" y="38">本地检索索引</text>
+    </g>
+    <g transform="translate(20,116)">
+      <rect class="mini" width="210" height="48" fill="#eef2ff" stroke="#a5b4fc"/>
+      <text class="tag" x="12" y="21">outputs/</text>
+      <text class="tiny" x="12" y="38">memos / comparisons / risk-lists</text>
+    </g>
+    <g transform="translate(250,116)">
+      <rect class="mini" width="242" height="48" fill="#f0fdf4" stroke="#86efac"/>
+      <text class="tag" x="12" y="21">docs/research-log.md</text>
+      <text class="tiny" x="12" y="38">跨 run 研究台账与复盘入口</text>
+    </g>
+  </g>
+
+  <!-- Eval plane -->
+  <g transform="translate(62,942)">
+    <rect class="box" width="230" height="64" fill="#ffffff" stroke="#a78bfa"/>
+    <text class="box-title" x="18" y="28">golden-set</text>
+    <text class="box-text" x="18" y="49">evals/golden-set.jsonl</text>
+  </g>
+  <g transform="translate(346,942)">
+    <rect class="box" width="230" height="64" fill="#ffffff" stroke="#a78bfa"/>
+    <text class="box-title" x="18" y="28">run_evals.py</text>
+    <text class="box-text" x="18" y="49">claude -p 批跑</text>
+  </g>
+  <g transform="translate(630,942)">
+    <rect class="box" width="246" height="64" fill="#ffffff" stroke="#a78bfa"/>
+    <text class="box-title" x="18" y="28">collect_trace.py</text>
+    <text class="box-text" x="18" y="49">白盒日志与路由采样</text>
+  </g>
+  <g transform="translate(930,942)">
+    <rect class="box" width="246" height="64" fill="#ffffff" stroke="#a78bfa"/>
+    <text class="box-title" x="18" y="28">score.py + rubric</text>
+    <text class="box-text" x="18" y="49">黑盒质量与硬约束评分</text>
+  </g>
+  <g transform="translate(1230,942)">
+    <rect class="box" width="272" height="64" fill="#ffffff" stroke="#a78bfa"/>
+    <text class="box-title" x="18" y="28">evals/reports/</text>
+    <text class="box-text" x="18" y="49">评测报告、样本和复盘材料</text>
+  </g>
+
+  <!-- Future MCP note -->
+  <g transform="translate(1166,300)">
+    <rect class="note" width="336" height="58"/>
+    <text class="tag" x="16" y="23">.mcp.json 当前为空</text>
+    <text class="tiny" x="16" y="43">预留 Wind / 券商库 / 飞书 / Notion 等外部系统</text>
+  </g>
+
+  <!-- Arrows: control plane -->
+  <path class="arrow" d="M232 222 C260 222 270 222 306 222"/>
+  <path class="arrow" d="M499 276 C499 292 499 302 499 318"/>
+  <path class="soft" d="M692 205 C730 195 744 198 780 208"/>
+  <path class="soft" d="M692 240 C870 288 1030 286 1166 222"/>
+  <path class="soft" d="M1334 300 C1220 330 990 350 692 354"/>
+
+  <!-- Arrows: router to agents and skills -->
+  <path class="arrow" d="M420 396 C350 416 270 420 210 446"/>
+  <path class="arrow" d="M480 396 C450 418 420 430 394 446"/>
+  <path class="arrow" d="M535 396 C570 420 610 430 574 446"/>
+  <path class="arrow" d="M610 396 C650 420 690 430 712 446"/>
+  <path class="arrow" d="M692 356 C748 362 790 382 830 424"/>
+  <path class="arrow" d="M692 356 C874 366 1000 378 1070 424"/>
+  <path class="arrow" d="M692 356 C1000 364 1160 382 1240 424"/>
+  <path class="arrow" d="M692 356 C1140 365 1305 386 1412 424"/>
+  <path class="arrow" d="M1016 484 C998 508 984 514 960 500"/>
+  <path class="arrow" d="M1172 484 C1076 516 1040 516 980 500"/>
+  <path class="arrow" d="M1336 484 C1194 532 1054 528 980 500"/>
+  <path class="arrow" d="M1448 484 C1260 548 1070 538 980 500"/>
+  <path class="arrow" d="M714 502 C780 518 900 526 1200 500"/>
+
+  <!-- Arrows: data/tooling -->
+  <path class="arrow" d="M372 718 C396 714 408 710 430 704"/>
+  <path class="arrow" d="M372 782 C396 790 408 788 430 786"/>
+  <path class="arrow" d="M372 748 C400 744 414 744 430 744"/>
+  <path class="arrow" d="M914 704 C938 704 950 704 974 704"/>
+  <path class="arrow" d="M914 744 C938 714 948 698 974 690"/>
+  <path class="arrow" d="M914 786 C938 770 948 750 974 734"/>
+  <path class="arrow" d="M914 814 C938 820 948 808 974 790"/>
+  <path class="arrow" d="M1050 650 C980 612 790 584 562 554"/>
+  <path class="arrow" d="M526 650 C520 590 516 474 516 396"/>
+  <path class="arrow" d="M918 766 C1030 858 1120 895 1126 942"/>
+  <path class="arrow" d="M1080 766 C1120 858 1230 898 1366 942"/>
+
+  <!-- Arrows: output and eval -->
+  <path class="arrow" d="M972 538 C1008 596 1038 628 1092 650"/>
+  <path class="arrow" d="M1200 766 C1200 820 1260 850 1348 942"/>
+  <path class="arrow" d="M292 974 C316 974 322 974 346 974"/>
+  <path class="arrow" d="M576 974 C600 974 606 974 630 974"/>
+  <path class="arrow" d="M876 974 C900 974 906 974 930 974"/>
+  <path class="arrow" d="M1176 974 C1200 974 1206 974 1230 974"/>
+  <path class="soft" d="M461 942 C420 860 420 452 499 396"/>
+
+  <!-- Legend -->
+  <g transform="translate(48,1038)">
+    <text class="tiny" x="0" y="0">实线箭头：当前调用 / 数据流；虚线箭头：约束读取或未来预留能力。</text>
+  </g>
+</svg>
