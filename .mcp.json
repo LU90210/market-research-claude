@@ -1,14 +1,4 @@
 {
-  "mcpServers": {
-    "market-data": {
-      "command": "node",
-      "args": ["mcp-servers/market-data/src/server.ts"],
-      "description": "行情/财务/公告数据（封装 akshare_fetch.py）"
-    },
-    "research-files": {
-      "command": "node",
-      "args": ["mcp-servers/research-files/src/server.ts"],
-      "description": "本地资料检索（data/raw 只读）"
-    }
-  }
+  "_comment": "MCP 预留给未来接入的外部系统（Wind、券商数据库、飞书、Notion、企业数据 API 等）。内部脚本（akshare_fetch.py / parse_pdf.py）直接用 Bash 调用，不经 MCP 二次封装。",
+  "mcpServers": {}
 }

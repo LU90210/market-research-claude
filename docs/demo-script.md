@@ -14,9 +14,9 @@
 
 1. **抛问题**：选一只 A 股（演示样例 600519 贵州茅台），说明传统做法要手动翻行情、扒财报、查新闻、写纪要，约 X 小时。
 2. **跑取数**：终端运行 `python3 scripts/akshare_fetch.py --ticker 600519`，展示秒级拿到行情 + 财务摘要 + 公告 JSON。
-3. **出纪要**：在 `claude` 里输入「用 market-researcher 对 600519 出公司速览和财报摘要」，展示它如何拆任务、调脚本/搜索/子 agent、套方法论。
-4. **看产出**：打开 `outputs/memos/600519-research-<日期>.md`，强调：结构化、数字带来源、自带"不构成投资建议"边界。
-5. **讲设计**：用 1 分钟讲 harness（CLAUDE.md 的边界与文件规则）和可扩展性（未来加行业对比 skill、券商内部接口改 MCP）。
+3. **出纪要**：在 `claude` 里输入「对 600519 出公司速览和财报摘要」，展示主 agent（CLAUDE.md）如何拆任务、Bash 调脚本/搜索、按需分派子 agent、套方法论。
+4. **看产出**：打开 `outputs/memos/600519-<场景>-<日期>.md`，强调：结构化、数字带来源、自带"不构成投资建议"边界。
+5. **讲设计**：用 1 分钟讲两层架构（主 agent + 专项执行 agent）、agent–skill 白名单（`docs/agent-skill-matrix.md`）、harness 四件套，以及可扩展性（券商内部接口接 MCP、PDF 复杂版式走 docling）。
 
 ## 预设追问与回答
 

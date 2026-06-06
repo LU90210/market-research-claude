@@ -5,6 +5,7 @@
       "Bash(python3 scripts/parse_pdf.py:*)",
       "Bash(pip install akshare)",
       "Bash(pip install pypdf)",
+      "Bash(pip install docling)",
       "Bash(pip install -r requirements.txt)",
       "Bash(node scripts/ingest-docs.ts:*)",
       "Bash(node scripts/build-index.ts:*)",
@@ -20,7 +21,13 @@
     ],
     "deny": [
       "Read(./.env)",
-      "Write(./data/raw/**)"
+      "Write(./data/raw/**)",
+      "Bash(cat:*)",
+      "Bash(sed:*)",
+      "Bash(awk:*)",
+      "Bash(echo:*)",
+      "Bash(printf:*)",
+      "Bash(cp /dev/null:*)"
     ]
   }
 }

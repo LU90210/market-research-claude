@@ -1,3 +1,4 @@
 # Python 依赖（数据与文档解析）
 akshare>=1.18      # A股行情/财务/公告/新闻取数
-pypdf>=4.0         # 研报/财报 PDF 文本提取
+pypdf>=4.0         # 研报/财报 PDF 文本型解析（轻量，scripts/parse_pdf.py --engine text）
+docling>=2.0       # 复杂版式/扫描件结构化解析（章节/表格/页码，--engine docling/auto 自动切换）

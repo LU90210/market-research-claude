@@ -20,6 +20,12 @@ outputs/risk-lists/*
 data/index/*
 !data/index/.gitkeep
 
+# 评估报告（生成物，不入库）
+evals/reports/*
+!evals/reports/.gitkeep
+evals/samples/*
+!evals/samples/.gitkeep
+
 # Node
 node_modules/
 
@@ -30,3 +36,7 @@ __pycache__/
 
 # 系统
 .DS_Store
+
+# 课程/会议参考资料（讲义、会议记录、Prompt 稿等，非项目代码，本地保留不入库）
+*.docx
+CHRIS的视频会议*.txt

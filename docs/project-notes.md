@@ -33,12 +33,15 @@
 
 ## v1 范围与刻意不做的（YAGNI）
 
-**已做（全量按文档树）**：CLAUDE.md harness（软+硬双层，覆盖 Context/Memory/Trace/Output 四件套）；5 个 agent（market-researcher、data-collector、filing-reader、news-analyst、risk-checker）；6 个 skill（公司速览、财报摘要、行业对比、风险清单、纪要生成、研报解读）；Python 脚本（akshare_fetch 取行情/财务/公告/新闻 + parse_pdf 提取研报 PDF）+ WebSearch 定性补充；2 个 MCP server（market-data：get_market_data + get_stock_news；research-files：search_files/read_raw_file/read_table/read_pdf）；3 个 TS 脚本（ingest-docs / build-index 含 PDF 索引 / render-chart）；本地索引 data/index；研究台账 research-log；evals（golden-set + rubric）。
+**已做**：CLAUDE.md（业务主 agent + harness，软+硬双层，覆盖 Context/Memory/Trace/Output 四件套）；**两层架构**——主 agent（CLAUDE.md）+ 4 个专项执行 agent（data-collector、filing-reader、news-analyst、risk-checker）；6 个 skill（公司速览、财报摘要、行业对比、风险清单、纪要生成、研报解读），agent–skill 白名单见 `docs/agent-skill-matrix.md`；Python 脚本（akshare_fetch 取行情/财务/公告/新闻 + parse_pdf 分层解析：text(pypdf)/docling/auto）+ WebSearch 定性补充；3 个 TS 脚本（ingest-docs / build-index 含 PDF 索引 / render-chart）；本地索引 data/index；研究台账 research-log；evals 批跑评估闭环（golden-set + rubric + score.py + run_evals.py）。内部脚本直接 Bash 调用，不经 MCP（`.mcp.json` 预留外部系统）。
 
-**研报解读（文档点名的小场景）**：用户把研报 PDF 放进 `data/raw/<代码>/`（或 ingest-docs 导入）→ `parse_pdf.py`(pypdf) 提取文本 → `research-report` skill 抽取投资逻辑/假设/预测/估值/催化剂/风险，并与 akshare 数据交叉核对。研报为第三方观点，不复述其买卖建议作为本项目结论。
+> 第 2 节课改造（lesson2）：收敛为两层（删 market-researcher 中间层，编排并入 CLAUDE.md）、建 agent–skill 白名单、skill 专属资产下沉到 skill 目录、删两个内部 MCP server、PDF 升级 Docling 分层、补齐批跑与评估。
+
+**研报解读（文档点名的小场景）**：用户把研报 PDF 放进 `data/raw/<代码>/`（或 ingest-docs 导入）→ `parse_pdf.py` 分层解析（文本型走 pypdf；扫描件/复杂版式 auto 切 docling，保留章节/表格/页码）→ `research-report` skill 抽取投资逻辑/假设/预测/估值/催化剂/风险，并与 akshare 数据交叉核对。研报为第三方观点，不复述其买卖建议作为本项目结论。
 
 **设计说明**：
-- `market-data` MCP server **封装** `akshare_fetch.py` 而非用 TS 重写——akshare 是 Python 库，保证数据单一来源、不维护两套取数逻辑。
+- **不经内部 MCP**：akshare/PDF 等内部能力直接 Bash 调脚本（`python3 scripts/...`），不再用 TS 包一层——消除 Node 启动兼容问题、保证数据单一来源。MCP 仅预留给未来的外部系统（Wind/券商库/飞书/Notion）。
+- **PDF 分层**：text(pypdf) 轻量快，docling 处理扫描件/双栏/表格并保留页码溯源；auto 按文本产出率自动路由，docling 未装时干净降级回 pypdf。
 - `build-index` 为**轻量关键词索引**（非向量嵌入），无外部依赖即可跑；后续若需语义检索可替换为向量库。
 
 **仍延后（YAGNI）**：事件驱动/实时推送场景、IM 增强、打包成可分发 plugin、向量嵌入检索。跑通后再按"做完任务 → 让 AI 沉淀成新 skill"迭代。

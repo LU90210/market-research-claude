@@ -15,6 +15,7 @@
 """
 import argparse
 import json
+import os
 import sys
 
 
@@ -145,6 +146,9 @@ def main():
     parser.add_argument("--periods", type=int, default=8, help="保留最近几个报告期，默认 8")
     parser.add_argument("--sections", default=",".join(SECTIONS),
                         help=f"逗号分隔，按需只算指定段，默认全部：{','.join(SECTIONS)}")
+    parser.add_argument("--out", default=None,
+                        help="可选：把 JSON 直接写到该路径（脚本自行落盘，避免 shell 重定向被 headless 权限拦截）；"
+                             "缺省则打印到 stdout。父目录会自动创建。")
     args = parser.parse_args()
 
     wanted = [s.strip() for s in args.sections.split(",") if s.strip()]
@@ -175,7 +179,16 @@ def main():
         except Exception as e:
             result[key] = {"error": _err(e)}
 
-    print(json.dumps(_sanitize(result), ensure_ascii=False, indent=2, default=str, allow_nan=False))
+    payload = json.dumps(_sanitize(result), ensure_ascii=False, indent=2, default=str, allow_nan=False)
+    if args.out:
+        out_path = os.path.abspath(args.out)
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(payload)
+        print(json.dumps({"ticker": args.ticker, "written_to": out_path,
+                          "bytes": len(payload.encode("utf-8"))}, ensure_ascii=False))
+    else:
+        print(payload)
 
 
 if __name__ == "__main__":
