@@ -5,7 +5,7 @@
 架构为**两层**：主 agent（`CLAUDE.md` 主循环，负责拆任务/编排/汇总）+ 专项执行 agent（data-collector / filing-reader / news-analyst / risk-checker）。能力分层：方法论在 `.claude/skills/`，底层实现在 `scripts/`，agent–skill 白名单见 `docs/agent-skill-matrix.md`。
 
 <p align="center">
-  <img src="docs/architecture-whiteboard.png" alt="一个主 Agent 编排，四个专项 Agent 执行 —— 架构白板图" width="720">
+  <img src="docs/architecture-whiteboard-v2.png" alt="一个主 Agent 编排，四个专项 Agent 执行 —— 架构白板图" width="720">
 </p>
 
 当前场景：**单家公司速览 + 财报解读**。只做研究辅助，**不构成任何投资建议**。
